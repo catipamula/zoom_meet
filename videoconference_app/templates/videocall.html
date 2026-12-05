@@ -1,0 +1,995 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Video Call | Zoom</title>
+  <link rel="shortcut icon" href="https://st1.zoom.us/homepage/publish/zoom.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0f172a;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    #root {
+      width: 100dvw;
+      height: 100dvh;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    /* Zego Bottom Toolbar Emoji Button (inserted beside #ZegoRoomScreenButton) */
+    .zego-emoji-btn {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #2f3342;
+      color: #ffffff;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .zego-emoji-btn:hover {
+      background: #3d4254;
+    }
+
+    .zego-emoji-btn.is-open,
+    .zego-emoji-btn.has-hand {
+      background: #0b5cff;
+      border-color: #60a5fa;
+    }
+
+    /* Keep Zego bottom bar compact & inside viewport on narrow mobile screens */
+    #ZegoRoomFooterMiddle {
+      max-width: calc(100dvw - 16px);
+    }
+
+    @media (max-width: 600px) {
+      #ZegoRoomFooter {
+        padding-inline: 6px !important;
+        gap: 4px !important;
+      }
+      #ZegoRoomFooterMiddle {
+        max-width: calc(100dvw - 12px) !important;
+        justify-content: center !important;
+        gap: 4px !important;
+      }
+      #ZegoRoomFooterMiddle > * {
+        margin-inline: 3px !important;
+      }
+      #ZegoRoomLeaveButton {
+        width: 58px !important;
+      }
+      .zego-emoji-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.05rem;
+      }
+    }
+
+    /* Floating Emoji Reaction Tray (anchored above the toolbar button) */
+    .emoji-tray {
+      position: fixed;
+      z-index: 1250;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: min(336px, calc(100dvw - 24px));
+      padding: 7px 9px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border: 1px solid #dbeafe;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.35);
+    }
+
+    .emoji-tray.is-open {
+      display: flex;
+    }
+
+    .emoji-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .emoji-btn:hover {
+      background: #eff6ff;
+      transform: scale(1.16);
+    }
+
+    .emoji-btn.is-active {
+      background: #dbeafe;
+    }
+
+    /* Top-left Hand Raised Indicator */
+    .hand-banner {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 1180;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #0b5cff;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(11, 92, 255, 0.35);
+    }
+
+    .hand-banner.is-visible {
+      display: inline-flex;
+    }
+
+    /* Top-right AI Studio Toggle */
+    .ai-fab {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 1200;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #0b5cff;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .ai-fab:hover {
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    /* Floating Rising Emoji Stage */
+    .reaction-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1140;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-reaction {
+      position: absolute;
+      bottom: 92px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #bfdbfe;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+      color: #0f172a;
+      font-size: 0.84rem;
+      font-weight: 700;
+      animation: floatReaction 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .floating-reaction .emoji-glyph {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    @keyframes floatReaction {
+      0% { opacity: 0; transform: translateY(18px) scale(0.8); }
+      15% { opacity: 1; transform: translateY(-10px) scale(1.06); }
+      75% { opacity: 1; transform: translateY(-130px) scale(1); }
+      100% { opacity: 0; transform: translateY(-190px) scale(0.92); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .floating-reaction {
+        animation: none;
+        bottom: 100px;
+      }
+    }
+
+    /* Live Captions Overlay */
+    .captions-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      z-index: 1150;
+      width: min(680px, calc(100dvw - 32px));
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      border: 1px solid rgba(191, 219, 254, 0.3);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      text-align: center;
+      display: none;
+      pointer-events: none;
+    }
+
+    .captions-bar.is-visible { display: block; }
+    .captions-speaker { color: #60a5fa; font-weight: 700; margin-inline-end: 6px; }
+
+    /* Collapsible AI Studio Drawer */
+    .ai-drawer {
+      position: fixed;
+      top: 64px;
+      right: 14px;
+      bottom: 14px;
+      width: min(380px, calc(100dvw - 28px));
+      z-index: 1200;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #dbeafe;
+      border-radius: 18px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.35);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ai-drawer.is-open { display: flex; }
+
+    .drawer-head {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #0b5cff, #2d8cff);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-head h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .drawer-controls {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      flex: 1 1 120px;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #0b5cff;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tool-btn.is-active {
+      background: #0b5cff;
+      color: #ffffff;
+      border-color: #0b5cff;
+    }
+
+    .tool-btn.is-recording {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    .lang-select {
+      min-height: 38px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .icebreakers-box {
+      padding: 10px 14px;
+      background: #eff6ff;
+      border-bottom: 1px solid #dbeafe;
+      font-size: 0.8rem;
+    }
+
+    .icebreakers-box strong {
+      display: block;
+      color: #0b5cff;
+      margin-bottom: 4px;
+    }
+
+    .icebreakers-box ul {
+      padding-inline-start: 16px;
+      color: #334155;
+    }
+
+    .drawer-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+    }
+
+    .msg-bubble {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      white-space: pre-line;
+      max-width: 92%;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: #0b5cff;
+      color: #ffffff;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      color: #0f172a;
+    }
+
+    .msg-alert {
+      align-self: stretch;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .drawer-form {
+      padding: 10px 12px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      gap: 8px;
+      background: #f8fafc;
+    }
+
+    .drawer-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font: inherit;
+      font-size: max(1rem, 0.88rem);
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .drawer-send {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: #0b5cff;
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <input type="hidden" id="csrfTokenInput" value="{{ csrf_token }}" />
+
+  <!-- Emoji Tray (anchored above the React button beside Screen Share) -->
+  <div class="emoji-tray" id="emojiTray" role="toolbar" aria-label="Emoji reactions">
+    <button type="button" class="emoji-btn" data-emoji="👍" aria-label="Thumbs up">👍</button>
+    <button type="button" class="emoji-btn" data-emoji="❤️" aria-label="Heart">❤️</button>
+    <button type="button" class="emoji-btn" data-emoji="😂" aria-label="Laugh">😂</button>
+    <button type="button" class="emoji-btn" data-emoji="👏" aria-label="Clap">👏</button>
+    <button type="button" class="emoji-btn" data-emoji="🎉" aria-label="Celebrate">🎉</button>
+    <button type="button" class="emoji-btn" data-emoji="😮" aria-label="Surprised">😮</button>
+    <button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Fire">🔥</button>
+    <button type="button" class="emoji-btn" id="btnRaiseHand" data-emoji="✋" aria-pressed="false" aria-label="Raise hand">✋</button>
+  </div>
+
+  <div class="hand-banner" id="handBanner" role="status">
+    <span>✋</span>
+    <span id="handBannerText">Hand Raised</span>
+  </div>
+
+  <div class="reaction-stage" id="reactionStage" aria-hidden="true"></div>
+
+  <button type="button" class="ai-fab" id="aiToggleBtn" aria-expanded="false" aria-controls="aiDrawer">
+    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+    <span>AI Studio</span>
+  </button>
+
+  <div class="captions-bar" id="captionsBar" aria-live="polite">
+    <span class="captions-speaker" id="captionsSpeaker"></span>
+    <span id="captionsText"></span>
+  </div>
+
+  <aside class="ai-drawer" id="aiDrawer" aria-label="Zoom AI Studio">
+    <div class="drawer-head">
+      <h2><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Zoom AI Studio</h2>
+      <button type="button" class="drawer-close" id="aiCloseBtn" aria-label="Close AI Studio">&times;</button>
+    </div>
+
+    <div class="drawer-controls">
+      <div class="control-row">
+        <button type="button" class="tool-btn" id="btnCaptionsToggle" aria-pressed="false">
+          <i class="fa-solid fa-closed-captioning" aria-hidden="true"></i> Live Captions
+        </button>
+        <select id="targetLangSelect" class="lang-select" aria-label="Translation language">
+          <option value="English">English</option>
+          <option value="Spanish">Spanish</option>
+          <option value="French">French</option>
+          <option value="Hindi">Hindi</option>
+          <option value="German">German</option>
+          <option value="Japanese">Japanese</option>
+        </select>
+      </div>
+      <div class="control-row">
+        <button type="button" class="tool-btn" id="btnAnalyzeScreen">
+          <i class="fa-solid fa-desktop" aria-hidden="true"></i> Analyze Screen
+        </button>
+        <button type="button" class="tool-btn" id="btnRecordSummary" aria-pressed="false">
+          <i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Record &amp; Summarize
+        </button>
+      </div>
+    </div>
+
+    {% if is_random %}
+      <div class="icebreakers-box" id="icebreakersBox">
+        <strong><i class="fa-solid fa-sparkles" aria-hidden="true"></i> AI Icebreakers{% if topics %} ({{ topics }}){% endif %}</strong>
+        <ul id="icebreakersList"></ul>
+      </div>
+    {% endif %}
+
+    <div class="drawer-messages" id="aiMessages">
+      <div class="msg-bubble msg-ai">
+        Ask <strong>@AI</strong> anything about this meeting, toggle <strong>Live Captions</strong> for real-time translation, or click <strong>Analyze Screen</strong> to explain slides or code.
+      </div>
+    </div>
+
+    <form class="drawer-form" id="aiCopilotForm">
+      <input type="text" id="aiPromptInput" class="drawer-input" placeholder="Ask @AI anything..." autocomplete="off" required />
+      <button type="submit" class="drawer-send" id="aiSendBtn">Ask</button>
+    </form>
+  </aside>
+
+  <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
+  <script>
+    window.onload = function () {
+      function getUrlParams(url) {
+        const urlStr = url.split('?')[1];
+        if (!urlStr) return {};
+        return Object.fromEntries(new URLSearchParams(urlStr).entries());
+      }
+
+      const params = getUrlParams(window.location.href);
+      const roomID = params['roomID'] || (Math.floor(Math.random() * 10000) + "");
+      const isRandom = params['random'] === '1';
+      const userID = Math.floor(Math.random() * 10000) + "";
+      const userName = "{{ name|default:'User'|escapejs }}";
+      const csrfToken = document.getElementById('csrfTokenInput')?.value || '';
+
+      const appID = 2028868635;
+      const serverSecret = "f57b818176b3c2dca1f04345c7e52c92";
+      const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(appID, serverSecret, roomID, userID, userName);
+
+      const zp = ZegoUIKitPrebuilt.create(kitToken);
+      zp.joinRoom({
+        container: document.querySelector("#root"),
+        sharedLinks: [{
+          name: 'Personal link',
+          url: window.location.protocol + '//' + window.location.host + window.location.pathname + '?roomID=' + roomID,
+        }],
+        scenario: { mode: ZegoUIKitPrebuilt.VideoConference },
+        turnOnMicrophoneWhenJoining: false,
+        turnOnCameraWhenJoining: false,
+        showMyCameraToggleButton: true,
+        showMyMicrophoneToggleButton: true,
+        showAudioVideoSettingsButton: true,
+        showScreenSharingButton: true,
+        showTextChat: true,
+        showUserList: true,
+        maxUsers: 50,
+        layout: "Grid",
+        showLayoutButton: true,
+        onLeaveRoom: () => {
+          window.location.href = '/dashboard/';
+        },
+      });
+
+      const icebreakersRaw = {{ icebreakers_json|safe }};
+      const iceList = document.getElementById('icebreakersList');
+      if (iceList && Array.isArray(icebreakersRaw)) {
+        icebreakersRaw.forEach((line) => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          iceList.appendChild(li);
+        });
+      }
+
+      const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+      const wsQuery = isRandom ? '?random=1' : '';
+      const socket = new WebSocket(protocol + window.location.host + '/ws/randomcall/' + encodeURIComponent(roomID) + '/' + wsQuery);
+
+      const captionsBar = document.getElementById('captionsBar');
+      const captionsSpeaker = document.getElementById('captionsSpeaker');
+      const captionsText = document.getElementById('captionsText');
+      const targetLangSelect = document.getElementById('targetLangSelect');
+      const aiMessages = document.getElementById('aiMessages');
+      const reactionStage = document.getElementById('reactionStage');
+      const handBanner = document.getElementById('handBanner');
+      const handBannerText = document.getElementById('handBannerText');
+      const emojiTray = document.getElementById('emojiTray');
+      const btnRaiseHand = document.getElementById('btnRaiseHand');
+      const transcriptHistory = [];
+      let captionHideTimer;
+      let handRaised = false;
+      let reactBtn = null;
+
+      const spawnFloatingReaction = (emoji, sender) => {
+        const pill = document.createElement('div');
+        pill.className = 'floating-reaction';
+        const leftPct = 14 + Math.floor(Math.random() * 64);
+        pill.style.left = `${leftPct}%`;
+
+        const glyph = document.createElement('span');
+        glyph.className = 'emoji-glyph';
+        glyph.textContent = emoji;
+
+        const who = document.createElement('span');
+        who.textContent = sender;
+
+        pill.append(glyph, who);
+        reactionStage.appendChild(pill);
+        setTimeout(() => pill.remove(), 2900);
+      };
+
+      const positionEmojiTray = () => {
+        if (!reactBtn || !emojiTray.classList.contains('is-open')) return;
+        const rect = reactBtn.getBoundingClientRect();
+        const trayWidth = emojiTray.offsetWidth || 320;
+        const trayHeight = emojiTray.offsetHeight || 52;
+        const left = Math.max(12, Math.min(window.innerWidth - trayWidth - 12, rect.left + (rect.width / 2) - (trayWidth / 2)));
+        const top = Math.max(12, rect.top - trayHeight - 10);
+        emojiTray.style.left = `${left}px`;
+        emojiTray.style.top = `${top}px`;
+      };
+
+      const mountReactionButtonInZegoBar = () => {
+        const screenBtn = document.getElementById('ZegoRoomScreenButton');
+        const footerMiddle = document.getElementById('ZegoRoomFooterMiddle');
+        if (!footerMiddle) return;
+
+        let existing = document.getElementById('reactToggleBtn');
+        if (existing) return;
+
+        reactBtn = document.createElement('button');
+        reactBtn.type = 'button';
+        reactBtn.id = 'reactToggleBtn';
+        reactBtn.className = 'zego-emoji-btn';
+        reactBtn.title = 'Emoji Reactions';
+        reactBtn.setAttribute('aria-label', 'Emoji reactions');
+        reactBtn.setAttribute('aria-expanded', 'false');
+        reactBtn.setAttribute('aria-controls', 'emojiTray');
+        reactBtn.innerHTML = '<span aria-hidden="true">😊</span>';
+
+        // Copy sibling horizontal margin from Zego buttons if present
+        const refEl = screenBtn || footerMiddle.firstElementChild;
+        if (refEl) {
+          const cs = window.getComputedStyle(refEl);
+          reactBtn.style.marginLeft = cs.marginLeft;
+          reactBtn.style.marginRight = cs.marginRight;
+        }
+
+        if (screenBtn && screenBtn.parentElement === footerMiddle) {
+          screenBtn.insertAdjacentElement('afterend', reactBtn);
+        } else {
+          footerMiddle.appendChild(reactBtn);
+        }
+
+        reactBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = emojiTray.classList.toggle('is-open');
+          reactBtn.classList.toggle('is-open', open);
+          reactBtn.setAttribute('aria-expanded', String(open));
+          if (open) positionEmojiTray();
+        });
+      };
+
+      // Observe #root so the emoji button mounts right beside #ZegoRoomScreenButton on active call entry
+      const rootEl = document.getElementById('root');
+      const toolbarObserver = new MutationObserver(() => {
+        mountReactionButtonInZegoBar();
+      });
+      toolbarObserver.observe(rootEl, { childList: true, subtree: true });
+      mountReactionButtonInZegoBar();
+
+      window.addEventListener('resize', positionEmojiTray);
+      document.addEventListener('click', (e) => {
+        if (emojiTray.classList.contains('is-open') && !emojiTray.contains(e.target) && e.target !== reactBtn && !reactBtn?.contains(e.target)) {
+          emojiTray.classList.remove('is-open');
+          reactBtn?.classList.remove('is-open');
+          reactBtn?.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      emojiTray.querySelectorAll('.emoji-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const emoji = btn.dataset.emoji;
+          if (!emoji) return;
+          if (btn === btnRaiseHand) {
+            handRaised = !handRaised;
+            btnRaiseHand.classList.toggle('is-active', handRaised);
+            btnRaiseHand.setAttribute('aria-pressed', String(handRaised));
+            reactBtn?.classList.toggle('has-hand', handRaised);
+            handBanner.classList.toggle('is-visible', handRaised);
+            handBannerText.textContent = `${userName} raised hand`;
+            if (!handRaised) return;
+          }
+
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({
+              type: 'reaction',
+              sender: userName,
+              emoji,
+              raised: btn === btnRaiseHand ? handRaised : false,
+            }));
+          } else {
+            spawnFloatingReaction(emoji, userName);
+          }
+        });
+      });
+
+      const appendMsg = (text, kind = 'ai') => {
+        const div = document.createElement('div');
+        div.className = `msg-bubble msg-${kind}`;
+        div.textContent = text;
+        aiMessages.appendChild(div);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      };
+
+      const showCaption = async (speaker, text, sourceLang) => {
+        const targetLang = targetLangSelect.value;
+        let displayText = text;
+        if (targetLang && sourceLang !== targetLang) {
+          try {
+            const res = await fetch('/api/ai/caption-translate/', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+              body: JSON.stringify({ text, target_language: targetLang }),
+            });
+            const data = await res.json();
+            if (data.ok && data.translated_text) {
+              displayText = data.translated_text;
+            }
+          } catch {}
+        }
+        captionsSpeaker.textContent = `${speaker}:`;
+        captionsText.textContent = displayText;
+        captionsBar.classList.add('is-visible');
+        clearTimeout(captionHideTimer);
+        captionHideTimer = setTimeout(() => captionsBar.classList.remove('is-visible'), 6000);
+      };
+
+      socket.onmessage = function (e) {
+        try {
+          const data = JSON.parse(e.data);
+          if (data.leave) {
+            alert(data.message);
+            window.location.href = '/dashboard/';
+            return;
+          }
+          if (data.type === 'reaction' && data.emoji) {
+            spawnFloatingReaction(data.emoji, data.sender || 'Participant');
+          } else if (data.type === 'caption' && data.text) {
+            transcriptHistory.push(`${data.speaker}: ${data.text}`);
+            showCaption(data.speaker, data.text, data.language || '');
+          } else if (data.type === 'moderation_warning' && data.reason) {
+            appendMsg(`Safety notice: ${data.reason}`, 'alert');
+          } else if (data.type === 'chat' && data.is_ai && data.message) {
+            appendMsg(data.message, 'ai');
+          }
+        } catch (err) {
+          console.error('Socket message parse error:', err);
+        }
+      };
+
+      // AI Studio Drawer Controls
+      const aiToggleBtn = document.getElementById('aiToggleBtn');
+      const aiCloseBtn = document.getElementById('aiCloseBtn');
+      const aiDrawer = document.getElementById('aiDrawer');
+      const toggleDrawer = (open) => {
+        const next = typeof open === 'boolean' ? open : !aiDrawer.classList.contains('is-open');
+        aiDrawer.classList.toggle('is-open', next);
+        aiToggleBtn.setAttribute('aria-expanded', String(next));
+      };
+      aiToggleBtn.addEventListener('click', () => toggleDrawer());
+      aiCloseBtn.addEventListener('click', () => toggleDrawer(false));
+
+      // @AI Copilot Chat
+      const aiCopilotForm = document.getElementById('aiCopilotForm');
+      const aiPromptInput = document.getElementById('aiPromptInput');
+      const aiSendBtn = document.getElementById('aiSendBtn');
+
+      const askCopilot = async (promptText, imageBase64 = null) => {
+        aiSendBtn.disabled = true;
+        try {
+          const modRes = await fetch('/api/ai/moderate/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({ text: promptText }),
+          });
+          if (modRes.ok) {
+            const mod = await modRes.json();
+            if (mod.flagged) {
+              appendMsg(`Message blocked by safety filter: ${mod.reason}`, 'alert');
+              return;
+            }
+          }
+
+          const res = await fetch('/api/ai/copilot/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({
+              prompt: promptText,
+              room_id: roomID,
+              transcript_context: transcriptHistory.slice(-25).join('\n'),
+              image_base64: imageBase64,
+            }),
+          });
+          const data = await res.json();
+          appendMsg(data.ok ? data.reply : (data.error || 'Gemini AI unavailable.'), data.ok ? 'ai' : 'alert');
+        } catch {
+          appendMsg('Network error reaching Gemini AI Copilot.', 'alert');
+        } finally {
+          aiSendBtn.disabled = false;
+        }
+      };
+
+      aiCopilotForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const prompt = aiPromptInput.value.trim();
+        if (!prompt) return;
+        appendMsg(prompt, 'user');
+        aiPromptInput.value = '';
+        askCopilot(prompt);
+      });
+
+      // Screen-Share Vision Assistant
+      document.getElementById('btnAnalyzeScreen').addEventListener('click', async () => {
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          appendMsg('Screen capture is not supported in this browser.', 'alert');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          const video = document.createElement('video');
+          video.srcObject = stream;
+          await video.play();
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.min(1280, video.videoWidth || 1280);
+          canvas.height = Math.round(canvas.width * ((video.videoHeight || 720) / (video.videoWidth || 1280)));
+          canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+          stream.getTracks().forEach((t) => t.stop());
+          const frameDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+          const question = aiPromptInput.value.trim() || 'Explain what is shown on this screen and highlight key takeaways.';
+          appendMsg(`[Screen Snapshot] ${question}`, 'user');
+          aiPromptInput.value = '';
+          askCopilot(question, frameDataUrl);
+        } catch {
+          appendMsg('Screen capture cancelled or denied.', 'alert');
+        }
+      });
+
+      // Live Captions & Translation
+      const btnCaptions = document.getElementById('btnCaptionsToggle');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let captionsActive = false;
+
+      btnCaptions.addEventListener('click', () => {
+        captionsActive = !captionsActive;
+        btnCaptions.classList.toggle('is-active', captionsActive);
+        btnCaptions.setAttribute('aria-pressed', String(captionsActive));
+
+        if (!captionsActive) {
+          if (recognition) recognition.stop();
+          captionsBar.classList.remove('is-visible');
+          return;
+        }
+
+        if (!SpeechRec) {
+          appendMsg('Live browser SpeechRecognition is unavailable here; use Record & Summarize for full Gemini audio transcription.', 'alert');
+          captionsActive = false;
+          btnCaptions.classList.remove('is-active');
+          return;
+        }
+
+        recognition = new SpeechRec();
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.onresult = (event) => {
+          const last = event.results[event.results.length - 1];
+          const text = last[0]?.transcript?.trim();
+          if (text) {
+            if (socket.readyState === WebSocket.OPEN) {
+              socket.send(JSON.stringify({
+                type: 'caption',
+                speaker: userName,
+                text,
+                language: '',
+              }));
+            } else {
+              transcriptHistory.push(`${userName}: ${text}`);
+              showCaption(userName, text, '');
+            }
+          }
+        };
+        recognition.onend = () => {
+          if (captionsActive) {
+            try { recognition.start(); } catch {}
+          }
+        };
+        recognition.start();
+        captionsSpeaker.textContent = 'Live Captions:';
+        captionsText.textContent = 'Listening...';
+        captionsBar.classList.add('is-visible');
+      });
+
+      // Audio Recording + Auto-Summarize into Dashboard Insights
+      const btnRecord = document.getElementById('btnRecordSummary');
+      let mediaRecorder = null;
+      let recChunks = [];
+      let recStream = null;
+
+      btnRecord.addEventListener('click', async () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+          return;
+        }
+        try {
+          recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = [];
+          mediaRecorder = new MediaRecorder(recStream);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data.size > 0) recChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = async () => {
+            recStream.getTracks().forEach((t) => t.stop());
+            btnRecord.classList.remove('is-recording');
+            btnRecord.setAttribute('aria-pressed', 'false');
+            btnRecord.innerHTML = '<i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Record &amp; Summarize';
+            appendMsg('Uploading recording to Gemini AI for summary & action items...', 'ai');
+
+            const blob = new Blob(recChunks, { type: 'audio/webm' });
+            const filename = `meeting-${roomID}-${Date.now()}.webm`;
+
+            try {
+              const recForm = new FormData();
+              recForm.append('file', blob, filename);
+              await fetch('/save-recording/', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-CSRFToken': csrfToken },
+                body: recForm,
+              });
+
+              const sumForm = new FormData();
+              sumForm.append('file', blob, filename);
+              sumForm.append('room_id', roomID);
+              sumForm.append('title', `Room ${roomID} Meeting`);
+              if (transcriptHistory.length) {
+                sumForm.append('transcript_text', transcriptHistory.join('\n'));
+              }
+
+              const res = await fetch('/api/ai/summarize/', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-CSRFToken': csrfToken },
+                body: sumForm,
+              });
+              const data = await res.json();
+              if (data.ok && data.insight) {
+                appendMsg(`Saved to Dashboard!\n\nSummary: ${data.insight.summary}`, 'ai');
+              } else {
+                appendMsg(data.error || 'Recording saved; add a valid GEMINI_API_KEY in .env to summarize.', 'alert');
+              }
+            } catch {
+              appendMsg('Error uploading or summarizing recording.', 'alert');
+            }
+          };
+          mediaRecorder.start();
+          btnRecord.classList.add('is-recording');
+          btnRecord.setAttribute('aria-pressed', 'true');
+          btnRecord.innerHTML = '<i class="fa-solid fa-stop" aria-hidden="true"></i> Stop &amp; Summarize';
+          appendMsg('Recording audio for Gemini AI summary...', 'ai');
+        } catch {
+          appendMsg('Microphone permission required to record audio.', 'alert');
+        }
+      });
+    };
+  </script>
+</body>
+</html>

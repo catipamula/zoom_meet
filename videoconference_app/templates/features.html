@@ -1,0 +1,523 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features | Zoom</title>
+  <link rel="shortcut icon" href="https://st1.zoom.us/homepage/publish/zoom.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg-white: #ffffff;
+      --bg-surface: #f8fafc;
+      --blue-primary: #0b5cff;
+      --blue-hover: #0047cc;
+      --blue-soft: #dbeafe;
+      --blue-tint: #eff6ff;
+      --blue-border: #bfdbfe;
+      --text-dark: #0f172a;
+      --text-body: #475569;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-white);
+      color: var(--text-dark);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 76px;
+      position: relative;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.025em;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      margin-inline: auto;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      position: relative;
+      transition: color var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a[aria-current="page"] {
+      color: var(--blue-primary);
+    }
+
+    .nav-links a[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 2px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--blue-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .btn-nav-text {
+      color: var(--text-dark);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: color var(--transition), background-color var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-nav-text:hover {
+      color: var(--blue-primary);
+      background: var(--blue-tint);
+    }
+
+    .btn-nav-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 11px;
+      background: var(--blue-primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(11, 92, 255, 0.24);
+      transition: background-color var(--transition), transform var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-nav-primary:hover {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      background: var(--bg-white);
+      color: var(--text-dark);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--blue-primary);
+      outline-offset: 2px;
+    }
+
+    /* Hero */
+    .features-hero {
+      padding: clamp(32px, 5vw, 60px) 0 28px;
+    }
+
+    .hero-banner {
+      border-radius: 24px;
+      background: linear-gradient(145deg, #ffffff 0%, #eff6ff 55%, #dbeafe 100%);
+      border: 1px solid #e2ecff;
+      padding: clamp(32px, 5vw, 56px) clamp(20px, 4vw, 48px);
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--blue-soft);
+      color: var(--blue-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero-banner h1 {
+      font-size: clamp(1.85rem, 1.2rem + 2.2vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+
+    .hero-banner p {
+      font-size: clamp(0.98rem, 0.9rem + 0.3vw, 1.1rem);
+      color: var(--text-body);
+      max-width: 620px;
+      margin-inline: auto;
+    }
+
+    /* Main Grid */
+    .main-container {
+      flex: 1;
+      padding: 16px 0 68px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 30px 26px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(11, 92, 255, 0.12);
+      border-color: var(--blue-border);
+    }
+
+    .feature-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--blue-tint);
+      color: var(--blue-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .feature-card h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .feature-card p {
+      font-size: 0.94rem;
+      color: var(--text-body);
+      line-height: 1.65;
+    }
+
+    .footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border-light);
+      padding: 24px 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-body);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--blue-primary);
+    }
+
+    @media (max-width: 960px) {
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-toggle {
+        display: inline-flex;
+      }
+      .nav-wrap {
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        background: #ffffff;
+        border: 1px solid var(--border-light);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+        z-index: 99;
+      }
+      .nav-wrap.is-open {
+        display: flex;
+      }
+      .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        margin-inline: 0;
+      }
+      .nav-links a {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 10px;
+      }
+      .nav-links a:hover,
+      .nav-links a[aria-current="page"] {
+        background: var(--blue-tint);
+      }
+      .nav-links a[aria-current="page"]::after {
+        display: none;
+      }
+      .nav-actions {
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-light);
+      }
+      .btn-nav-text, .btn-nav-primary {
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .feature-card {
+        padding: 24px 20px;
+      }
+      .footer-inner {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'index' %}" class="brand-link" aria-label="Zoom Home">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="url(#zoomFeatGrad)"/>
+          <rect x="15" y="22" width="23" height="20" rx="5.5" fill="#FFFFFF"/>
+          <path d="M40.5 27.6L49 22.4C50.1 21.7 51.5 22.5 51.5 23.8V40.2C51.5 41.5 50.1 42.3 49 41.6L40.5 36.4V27.6Z" fill="#FFFFFF"/>
+          <defs>
+            <linearGradient id="zoomFeatGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#2D8CFF"/>
+              <stop offset="1" stop-color="#0B5CFF"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>Zoom</span>
+      </a>
+
+      <button type="button" class="mobile-toggle" id="mobileNavToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primaryNavWrap">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+
+      <div class="nav-wrap" id="primaryNavWrap">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="{% url 'index' %}">Home</a></li>
+            <li><a href="{% url 'features' %}" aria-current="page">Features</a></li>
+            <li><a href="{% url 'contact' %}">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn-nav-primary">Dashboard</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-nav-text">Log In</a>
+            <a href="{% url 'register' %}" class="btn-nav-primary">Get Started</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="features-hero">
+    <div class="container">
+      <div class="hero-banner">
+        <span class="hero-eyebrow"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Platform Capabilities</span>
+        <h1>Platform Features</h1>
+        <p>Enterprise-grade video conferencing, intelligent collaboration tools, and seamless connectivity on every device.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-container">
+    <div class="container">
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon-wrap"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
+          <h2>HD Video Meetings</h2>
+          <p>High-definition video rendering powered by WebRTC for crisp video calls and automatic bandwidth optimization.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon-wrap"><i class="fa-solid fa-microphone" aria-hidden="true"></i></div>
+          <h2>Crystal-Clear Audio</h2>
+          <p>Advanced noise cancellation, echo reduction, and live microphone audio metering to guarantee clear sound quality.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon-wrap"><i class="fa-solid fa-display" aria-hidden="true"></i></div>
+          <h2>Screen Presenting</h2>
+          <p>Share your full screen, browser tab, or individual application window along with system audio in one click.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon-wrap"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
+          <h2>In-Meeting Chat</h2>
+          <p>Send real-time instant messages to all participants during live calls without interrupting the presenter.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon-wrap"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></div>
+          <h2>Random Matchmaking</h2>
+          <p>Connect with peers across the globe through automated 1-on-1 random call queues for spontaneous collaboration.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon-wrap"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+          <h2>End-to-End Security</h2>
+          <p>Protected peer connection streams, room IDs, and CSRF-hardened authentication across all endpoints.</p>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Zoom Application. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'login' %}">Log In</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const navToggle = document.getElementById('mobileNavToggle');
+      const navWrap = document.getElementById('primaryNavWrap');
+      if (navToggle && navWrap) {
+        navToggle.addEventListener('click', () => {
+          const isOpen = navWrap.classList.toggle('is-open');
+          navToggle.setAttribute('aria-expanded', String(isOpen));
+          navToggle.innerHTML = isOpen
+            ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
+            : '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

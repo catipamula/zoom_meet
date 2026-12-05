@@ -1,0 +1,501 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <title>Pre-Join Green Room | Zoom</title>
+  <link rel="shortcut icon" href="https://st1.zoom.us/homepage/publish/zoom.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg-white: #ffffff;
+      --blue-primary: #0b5cff;
+      --blue-hover: #0047cc;
+      --blue-tint: #eff6ff;
+      --blue-soft: #dbeafe;
+      --blue-border: #bfdbfe;
+      --text-main: #0f172a;
+      --text-body: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --radius-lg: 22px;
+      --radius-md: 12px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(155deg, #ffffff 0%, #eff6ff 55%, #dbeafe 100%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .greenroom-shell {
+      width: min(920px, 100%);
+      background: var(--bg-white);
+      border: 1px solid #e2ecff;
+      border-radius: var(--radius-lg);
+      padding: clamp(22px, 4vw, 34px);
+      box-shadow: 0 22px 48px rgba(11, 92, 255, 0.11);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    /* Preview Studio */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid var(--blue-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+    }
+
+    #previewVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      transition: filter 0.25s ease;
+    }
+
+    #previewVideo.bg-blur-on {
+      filter: blur(2px) brightness(1.04);
+    }
+
+    .stage-overlay-pill {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.76);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .coach-card {
+      background: var(--blue-tint);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .coach-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .meter-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 6%;
+      background: linear-gradient(90deg, #2d8cff, #0b5cff);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .studio-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-chip {
+      flex: 1 1 130px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-chip.is-active {
+      background: var(--blue-tint);
+      border-color: var(--blue-primary);
+      color: var(--blue-primary);
+    }
+
+    /* Join Form Panel */
+    .join-panel {
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .zoom-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(11, 92, 255, 0.16);
+      margin: 0 auto 14px;
+    }
+
+    .zoom-badge svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .card-title {
+      font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.65rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .join-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      left: 16px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 50px;
+      padding: 0 16px 0 44px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: var(--text-main);
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--blue-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(11, 92, 255, 0.15);
+    }
+
+    .btn-submit {
+      width: 100%;
+      min-height: 50px;
+      background: var(--blue-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(11, 92, 255, 0.26);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .alert-error {
+      margin-top: 6px;
+      padding: 10px 14px;
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .card-footer-nav {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .card-footer-nav a {
+      color: var(--blue-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card-footer-nav a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--blue-primary);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 780px) {
+      .greenroom-shell {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="greenroom-shell">
+    <!-- Pre-Join AI Studio Preview -->
+    <section class="preview-panel" aria-label="Camera and Audio Check">
+      <div class="video-stage">
+        <video id="previewVideo" autoplay muted playsinline></video>
+        <div id="previewPlaceholder" style="position:absolute; text-align:center; padding:16px;">
+          <i class="fa-solid fa-video-slash" style="font-size:2rem; margin-bottom:8px; display:block;" aria-hidden="true"></i>
+          <span style="font-size:0.88rem;">Click "Test Camera &amp; Mic" below to preview</span>
+        </div>
+        <div class="stage-overlay-pill" id="lightStatusPill">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span id="lightStatusText">Ready for Green Room check</span>
+        </div>
+      </div>
+
+      <div class="coach-card">
+        <div class="coach-row">
+          <span><i class="fa-solid fa-microphone" aria-hidden="true"></i> Mic Level</span>
+          <div class="meter-track"><div class="meter-fill" id="micMeterFill"></div></div>
+          <span id="micCoachLabel" style="color: var(--blue-primary);">Idle</span>
+        </div>
+      </div>
+
+      <div class="studio-toggles">
+        <button type="button" class="toggle-chip" id="btnTestMedia">
+          <i class="fa-solid fa-camera" aria-hidden="true"></i> Test Camera &amp; Mic
+        </button>
+        <button type="button" class="toggle-chip" id="btnBlurToggle" aria-pressed="false">
+          <i class="fa-solid fa-wand-sparkles" aria-hidden="true"></i> Soft Blur
+        </button>
+        <button type="button" class="toggle-chip is-active" id="btnNoiseToggle" aria-pressed="true">
+          <i class="fa-solid fa-wave-square" aria-hidden="true"></i> Noise Filter: On
+        </button>
+      </div>
+    </section>
+
+    <!-- Join Room Form -->
+    <section class="join-panel" aria-labelledby="join-title">
+      <a href="{% url 'index' %}" class="zoom-badge" aria-label="Zoom Home">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="url(#zoomJoinGrad)"/>
+          <rect x="15" y="22" width="23" height="20" rx="5.5" fill="#FFFFFF"/>
+          <path d="M40.5 27.6L49 22.4C50.1 21.7 51.5 22.5 51.5 23.8V40.2C51.5 41.5 50.1 42.3 49 41.6L40.5 36.4V27.6Z" fill="#FFFFFF"/>
+          <defs>
+            <linearGradient id="zoomJoinGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#2D8CFF"/>
+              <stop offset="1" stop-color="#0B5CFF"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </a>
+
+      <h1 id="join-title" class="card-title">Join a Meeting</h1>
+      <p class="card-desc">Check your camera, lighting, and microphone before entering your live room.</p>
+
+      <form action="{% url 'join_room' %}" method="POST" class="join-form">
+        {% csrf_token %}
+        <div class="input-wrapper">
+          <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
+          <input type="text" name="roomID" value="{{ prefill_room|default:'' }}" aria-label="Meeting Room ID" class="input-field" placeholder="Meeting Room ID (e.g. 5832)" required autocomplete="off" />
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <i class="fa-solid fa-video" aria-hidden="true"></i> Join Meeting
+        </button>
+
+        {% if error %}
+          <div class="alert-error" role="alert">{{ error }}</div>
+        {% endif %}
+      </form>
+
+      <div class="card-footer-nav">
+        <a href="{% url 'dashboard' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+        <a href="{% url 'meeting' %}">Host New Meeting &rarr;</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) window.location.reload();
+      });
+
+      const videoEl = document.getElementById('previewVideo');
+      const placeholder = document.getElementById('previewPlaceholder');
+      const btnTestMedia = document.getElementById('btnTestMedia');
+      const btnBlurToggle = document.getElementById('btnBlurToggle');
+      const btnNoiseToggle = document.getElementById('btnNoiseToggle');
+      const micMeterFill = document.getElementById('micMeterFill');
+      const micCoachLabel = document.getElementById('micCoachLabel');
+      const lightStatusText = document.getElementById('lightStatusText');
+
+      let activeStream = null;
+      let noiseEnabled = true;
+
+      btnBlurToggle.addEventListener('click', () => {
+        const active = btnBlurToggle.classList.toggle('is-active');
+        btnBlurToggle.setAttribute('aria-pressed', String(active));
+        videoEl.classList.toggle('bg-blur-on', active);
+        localStorage.setItem('zoom_pref_blur', active ? '1' : '0');
+      });
+
+      btnNoiseToggle.addEventListener('click', () => {
+        noiseEnabled = !noiseEnabled;
+        btnNoiseToggle.classList.toggle('is-active', noiseEnabled);
+        btnNoiseToggle.setAttribute('aria-pressed', String(noiseEnabled));
+        btnNoiseToggle.innerHTML = noiseEnabled
+          ? '<i class="fa-solid fa-wave-square" aria-hidden="true"></i> Noise Filter: On'
+          : '<i class="fa-solid fa-wave-square" aria-hidden="true"></i> Noise Filter: Off';
+        localStorage.setItem('zoom_pref_noise', noiseEnabled ? '1' : '0');
+      });
+
+      btnTestMedia.addEventListener('click', async () => {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          lightStatusText.textContent = 'Camera preview unavailable in this browser';
+          return;
+        }
+        try {
+          if (activeStream) activeStream.getTracks().forEach((t) => t.stop());
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: { noiseSuppression: noiseEnabled, echoCancellation: true },
+          });
+          videoEl.srcObject = activeStream;
+          placeholder.style.display = 'none';
+          btnTestMedia.classList.add('is-active');
+          lightStatusText.textContent = 'Camera active — checking lighting...';
+
+          // Brightness check
+          const canvas = document.createElement('canvas');
+          canvas.width = 64;
+          canvas.height = 48;
+          const ctx = canvas.getContext('2d');
+          setTimeout(() => {
+            if (!videoEl.videoWidth) return;
+            ctx.drawImage(videoEl, 0, 0, 64, 48);
+            const pixels = ctx.getImageData(0, 0, 64, 48).data;
+            let total = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              total += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+            }
+            const avg = total / (pixels.length / 4);
+            lightStatusText.textContent = avg < 55
+              ? 'Low light detected — try facing a light source'
+              : 'Good lighting & framing';
+          }, 900);
+
+          // Live mic meter
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaStreamSource(activeStream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+
+          const tick = () => {
+            if (!activeStream) return;
+            analyser.getByteFrequencyData(dataArr);
+            const avgVol = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
+            const pct = Math.min(100, Math.max(6, Math.round(avgVol * 1.9)));
+            micMeterFill.style.width = `${pct}%`;
+            micCoachLabel.textContent = pct > 20 ? 'Clear' : 'Quiet';
+            requestAnimationFrame(tick);
+          };
+          tick();
+        } catch {
+          lightStatusText.textContent = 'Camera/mic permission denied or unavailable';
+          micCoachLabel.textContent = 'Blocked';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
