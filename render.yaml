@@ -1,0 +1,31 @@
+databases:
+  - name: zoom-clone-db
+    databaseName: zoom_clone
+    user: zoom_clone_user
+    plan: free
+
+services:
+  - type: web
+    name: zoom-clone
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate --no-input"
+    startCommand: "daphne -b 0.0.0.0 -p $PORT videoconferencing.asgi:application"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.9"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zoom-clone-db
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
